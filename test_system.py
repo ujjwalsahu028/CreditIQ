@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from api import app
 import runtime
+import policy_simulator
 import joblib
 from package_runtime import trusted, MODEL_HASH, TEST_HASH
 
@@ -243,7 +244,7 @@ def test_release():
 
 def test_public_outcomes():
     bins = pd.read_csv("tableau/exports/calibration_data.csv")
-    result = runtime.outcomes(bins, 20, 50, 1000, 10000, 0.45)
+    result = policy_simulator.outcomes(bins, 20, 50, 1000, 10000, 0.45)
     assert result["false_approvals"] == 450
     assert result["approval_rate"] == pytest.approx(3877 / 6024)
     assert result["observed"] == pytest.approx(450 / 3877)
@@ -253,7 +254,7 @@ def test_public_outcomes():
         555,
     )
     for cap, expected in [(0, 1202), (6024, 222)]:
-        r = runtime.outcomes(bins, 20, 50, cap, 20000, 0.45)
+        r = policy_simulator.outcomes(bins, 20, 50, cap, 20000, 0.45)
         assert r["false_rejections_min"] == r["false_rejections_max"] == expected
         assert r["ecl"] == pytest.approx(2 * result["ecl"])
     for col, value in [
@@ -266,7 +267,7 @@ def test_public_outcomes():
         bad = bins.copy()
         bad.loc[0, col] = value
         with pytest.raises(ValueError):
-            runtime.validate_bins(bad)
+            policy_simulator.validate_bins(bad)
     for slots, ead in [(1.2, 1), (1, float("inf"))]:
         with pytest.raises(ValueError):
             runtime.policy(bins, 20, 50, slots, ead, 0.45)
@@ -277,7 +278,7 @@ def test_replay_bounds(test_data):
     for a in (10, 20, 30, 40):
         for d in range(a + 10, 51, 10):
             for cap in (0, 1, 791, 1000, 6024):
-                stats = runtime.outcomes(bins, a, d, cap, 10000, 0.45)
+                stats = policy_simulator.outcomes(bins, a, d, cap, 10000, 0.45)
                 _, labels = simulate(test_data.Boosting, a / 100, d / 100, cap)
                 rejected = ((labels == "Decline") & test_data.outcome.eq(0)).sum()
                 assert (

@@ -172,7 +172,7 @@ It links a statistical estimate to a decision about scarce review time.
 
 **Reasoning** — At the default settings 1,430 cases compete for 1,000 slots.
 
-**Evidence** — [runtime.py](../runtime.py)
+**Evidence** — [policy_simulator.py](../policy_simulator.py)
 
 **Follow-up** — Who owns the review rule?
 
@@ -202,7 +202,7 @@ I sum each approved PD times assumed exposure times assumed severity.
 
 **Reasoning** — Fixed NT$10,000 EAD and 45% LGD make the balanced example about NT$2.04 million.
 
-**Evidence** — [runtime.py](../runtime.py)
+**Evidence** — [policy_simulator.py](../policy_simulator.py)
 
 **Follow-up** — What if severity depends on risk?
 
@@ -222,7 +222,7 @@ The public data do not identify which people were reviewed inside a split bin.
 
 **Reasoning** — The 30–40% group leaves 232 declined and between 80 and 232 performing declines.
 
-**Evidence** — [runtime.py](../runtime.py)
+**Evidence** — [policy_simulator.py](../policy_simulator.py)
 
 **Follow-up** — When do the bounds coincide?
 

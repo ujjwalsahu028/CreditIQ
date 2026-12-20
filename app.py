@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 from pydantic import ValidationError
 from api import Profile, artifact, predict
-from runtime import outcomes, validate_bins
+from policy_simulator import outcomes, validate_bins
 
 st.set_page_config(page_title="CreditIQ | Risk intelligence", layout="wide")
 

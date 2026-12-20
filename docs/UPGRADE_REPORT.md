@@ -12,7 +12,7 @@ Local review of 6495a78 on Windows, Python 3.12.10. Checks below describe the pr
 |---|---|
 | [README](../README.md) | Decision example, evidence, scenarios, links and run instructions |
 | [app.py](../app.py) | Guided tour, calibration and model interpretation, policy table, error bounds, loss sensitivity and responsible use |
-| [runtime.py](../runtime.py) | Validate the six public intervals and exposure, bound errors after routing, preserve original policy return fields |
+| [policy_simulator.py](../policy_simulator.py) | Validate the six public intervals and exposure, bound errors after routing, preserve original policy return fields |
 | [api.py](../api.py) | Reject incompatible positive status histories |
 | [portfolio.py](../portfolio.py) | Explicitly close SQLite after transaction to release temporary files on Windows |
 | [reproduce.py](../reproduce.py) | Retrain in isolation and compare release tables at 1e-9 absolute and relative tolerance |
