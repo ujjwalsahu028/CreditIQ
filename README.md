@@ -1,6 +1,6 @@
 # CreditIQ | Credit risk scoring and explainable lending decisions
 
-**[Open the live CreditIQ dashboard](https://creditiq-eutkrayuazimzbsbdrwuam.streamlit.app/)**
+**[Open the Streamlit app](https://creditiq-eutkrayuazimzbsbdrwuam.streamlit.app/)** | **[Explore the Tableau dashboards](#tableau-business-intelligence)**
 
 Start with **Portfolio** for the test cohort, try the synthetic example in **Profile lab**, then explore review capacity in **Policy simulator**. On a phone, close the sidebar after selecting a section.
 
@@ -69,13 +69,13 @@ For a private deployment, provision matching dependencies, mount trusted artifac
 
 [Independent audit](docs/audit.md) · [Final dashboard build guide](tableau/BUILD.md) · [Nine aggregate extracts](tableau/exports) · [Ranking and loss reconciliation](tableau/verify.sql)
 
-Three editable, offline Tableau packages were opened in Tableau Public Desktop 2026.3. Each includes its aggregate data, a 1360 × 900 dashboard and a stacked phone layout. No online publication has taken place.
+Open a dashboard title to explore the live Tableau Public view. Each workbook uses held-out aggregates and includes a 1360 × 900 desktop dashboard and a stacked phone layout. On narrow screens, rotate to landscape if a KPI is clipped. Close Tableau's Explore Vizzes panel if it covers a chart.
 
 | Dashboard | Packaged workbook | Tableau capture |
 |---|---|---|
-| Executive credit portfolio | [Download TWBX](tableau/workbooks/CreditIQ_Executive_Portfolio.twbx) | [Preview](tableau/screenshots/CreditIQ_Executive_Portfolio.png) |
-| Model intelligence | [Download TWBX](tableau/workbooks/CreditIQ_Model_Intelligence.twbx) | [Preview](tableau/screenshots/CreditIQ_Model_Intelligence.png) |
-| Hypothetical lending decisions | [Download TWBX](tableau/workbooks/CreditIQ_Lending_Decisions.twbx) | [Preview](tableau/screenshots/CreditIQ_Lending_Decisions.png) |
+| [Executive credit portfolio](https://public.tableau.com/app/profile/ujjwal.sahu5962/viz/CreditIQ_Executive_Portfolio/Executivecreditportfolio) | [Download TWBX](tableau/workbooks/CreditIQ_Executive_Portfolio.twbx) | [Preview](tableau/screenshots/CreditIQ_Executive_Portfolio.png) |
+| [Model intelligence](https://public.tableau.com/app/profile/ujjwal.sahu5962/viz/CreditIQ-CreditRiskModelIntelligence/Modelintelligence) | [Download TWBX](tableau/workbooks/CreditIQ_Model_Intelligence.twbx) | [Preview](tableau/screenshots/CreditIQ_Model_Intelligence.png) |
+| [Hypothetical lending decisions](https://public.tableau.com/app/profile/ujjwal.sahu5962/viz/CreditIQ-HypotheticalLendingDecisions/Lendingdecisionsimulator) | [Download TWBX](tableau/workbooks/CreditIQ_Lending_Decisions.twbx) | [Preview](tableau/screenshots/CreditIQ_Lending_Decisions.png) |
 
 Read the [workbook release notes and QA](tableau/workbooks/README.md) for the shipped controls and limitations. Streamlit supports individual demonstrations. Tableau receives only held-out aggregate results. Never upload the project database or model files to Tableau Public. With original private artifacts, run `python audit.py` against the frozen release without retraining.
 

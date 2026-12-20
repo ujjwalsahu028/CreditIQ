@@ -1,6 +1,6 @@
 # CreditIQ | Tableau workbook release
 
-**Ready for local portfolio review.** Three offline, editable packages. No publication, upload or live visualization URL. Open the downloaded TWBX in Tableau Public Desktop. Each workbook has one dashboard, a 1360 × 900 desktop layout and a stacked Phone layout. Click a worksheet tab to inspect its shelves or edit a calculation. There is no need to run Python to view the dashboards.
+**[View all three live dashboards](../../README.md#tableau-business-intelligence)** or use the editable packages below. Open the downloaded TWBX in Tableau Public Desktop. Each workbook has one dashboard, a 1360 × 900 desktop layout and a stacked Phone layout. Click a worksheet tab to inspect its shelves or edit a calculation. There is no need to run Python to view the dashboards.
 
 |Workbook|Sheets|Data from ../exports|Capture|
 |---|---:|---|---|
