@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 from pydantic import ValidationError
 from api import Profile, artifact, predict
-from runtime import policy
+from runtime import outcomes, validate_bins
 
 st.set_page_config(page_title="CreditIQ | Risk intelligence", layout="wide")
 
@@ -63,6 +63,12 @@ else:
         f"Evaluation cohort · {winner} selected by validation Brier score · Next-month default"
     )
 if i == 0:
+    st.write(
+        "How much risk enters the portfolio when a team can review only 1,000 cases?"
+    )
+    st.caption(
+        "PD means probability of default next month. Explore Model comparison, try a synthetic Profile lab example, then change the Policy simulator limits."
+    )
     r = table("credit_portfolio").iloc[0]
     cards(
         Clients=f"{r.applicants:,.0f}",
@@ -86,6 +92,9 @@ if i == 0:
         "A below 10% · B 10% to below 30% · C 30% and above. Rates shown as fractions."
     )
 elif i == 1:
+    st.write(
+        "The model uses limits, balances, payments and repayment history. IDs, demographics and the next-month outcome are excluded."
+    )
     st.json(b["quality"])
     st.subheader("Partition balance")
     st.dataframe(b["counts"])
@@ -102,6 +111,9 @@ elif i in (2, 3):
     st.bar_chart(d, x=key, y="rate")
     st.dataframe(d, hide_index=True)
 elif i == 4:
+    st.caption(
+        "Illustrative bands only. A below 10%, B from 10% to below 30%, C at least 30%. These boundaries have no regulatory standing."
+    )
     d = rates(table("risk_segments"))
     bands = st.multiselect("PD bands", list(d.band), default=list(d.band))
     st.dataframe(d[d.band.isin(bands)], hide_index=True)
@@ -119,6 +131,12 @@ elif i == 4:
     st.caption("Lower bounds shown. Final interval covers 50% to 100%.")
 elif i == 5:
     st.subheader("Holdout diagnostics")
+    st.write(
+        "ROC AUC measures ranking. Average precision summarizes precision across recall levels. Brier loss measures squared probability error. Lower is better."
+    )
+    st.caption(
+        "Model selection used validation Brier loss before test scoring. The 50% flag below is a diagnostic threshold."
+    )
     st.dataframe(b["performance"])
     st.caption(
         "Confusion counts use PD ≥ 50%. Blank precision means no positive predictions."
@@ -127,6 +145,9 @@ elif i == 5:
     st.bar_chart(b["validation"].brier, horizontal=True)
 elif i == 6:
     d = rates(table("calibration_data"))
+    st.caption(
+        "Above the diagonal, more clients defaulted than predicted. Each point averages one PD interval. The last pools scores of 50% or higher."
+    )
     st.subheader("Observed rate against mean predicted PD")
     st.line_chart(d.assign(Ideal=d.Predicted), x="Predicted", y=["Observed", "Ideal"])
     st.dataframe(d, hide_index=True)
@@ -192,6 +213,19 @@ elif i == 10:
         "Hypothetical scenarios only · NT$ amounts use assumed exposures and losses."
     )
     bins = table("calibration_data")
+    try:
+        validate_bins(bins)
+    except ValueError:
+        st.error(
+            "Calibration intervals failed validation. Restore the release CSV before comparing policies."
+        )
+        st.stop()
+    st.caption(
+        "Approve below the first cutoff. Review the middle group from lowest PD up to capacity. Decline overflow and all scores at or above the second cutoff."
+    )
+    st.caption(
+        "EAD is exposure at default per approval. LGD is the fraction lost at default. Expected credit loss (ECL) sums PD x EAD x LGD over approvals."
+    )
     left, right = st.columns(2)
     a = left.slider("Approve below (%)", 10, 40, 20, step=10)
     d = left.slider("Decline from (%)", 20, 50, 50, step=10)
@@ -202,7 +236,7 @@ elif i == 10:
         st.info("Choose a decline threshold above approval.")
         st.stop()
     comparison = {
-        f"{t}%": policy(bins, t, d, slots, ead, lgd / 100) for t in range(10, d, 10)
+        f"{t}%": outcomes(bins, t, d, slots, ead, lgd / 100) for t in range(10, d, 10)
     }
     stats = comparison[f"{a}%"]
     cards(
@@ -214,9 +248,67 @@ elif i == 10:
     st.caption(
         f"{stats['overflow']:,} overflow cases included in declines. Approved exposure NT${stats['exposure']:,}. Only approved losses are estimated."
     )
+    st.write(
+        f"**{stats['approval_rate']:.2%} approved** / Mean approved PD {stats['mean_pd']:.2%} / Historical default rate among approvals {stats['observed']:.2%}"
+    )
+    st.write(
+        f"**False approvals** {stats['false_approvals']:,} / **False rejections** {stats['false_rejections_min']:,} to {stats['false_rejections_max']:,}"
+    )
+    st.caption(
+        "False approvals count approved clients who defaulted. False rejections count declined clients who did not default. A range reflects unknown outcomes inside a partially reviewed interval. Reviews count as neither error. Historical outcomes cannot establish the effect of changing access to credit."
+    )
     st.subheader("Compare approval thresholds")
-    st.dataframe(pd.DataFrame(comparison).T)
+    labels = {10: "Conservative", 20: "Balanced", 30: "Growth", 40: "Extended"}
+    rows = []
+    for key, row in comparison.items():
+        rows.append(
+            {
+                "Scenario": labels[int(key[:-1])],
+                "Approve below": key,
+                "Approval": f"{row['approval_rate']:.2%}",
+                "Mean PD": f"{row['mean_pd']:.2%}",
+                "Observed": f"{row['observed']:.2%}",
+                "ECL (NT$)": round(row["ecl"]),
+                "Approved": row["approved"],
+                "Review": row["review"],
+                "Declined": row["declined"],
+                "Overflow": row["overflow"],
+                "Exposure (NT$)": row["exposure"],
+                "False approvals": row["false_approvals"],
+                "False rejections (min)": row["false_rejections_min"],
+                "False rejections (max)": row["false_rejections_max"],
+            }
+        )
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    st.caption(
+        "Scenario names are illustrative. Only cutoffs below the decline threshold are feasible. Set decline to 50% for all four."
+    )
+    with st.expander("Loss sensitivity at the selected cutoff"):
+        st.write(
+            "Routing stays fixed. Doubling assumed exposure doubles expected loss. No revenue or recovery benefit is modeled."
+        )
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "LGD": f"{loss}%",
+                        "ECL (NT$)": round(
+                            stats["mean_pd"] * stats["exposure"] * loss / 100
+                        ),
+                    }
+                    for loss in sorted({25, lgd, 45, 65})
+                ]
+            ),
+            hide_index=True,
+        )
 else:
+    st.subheader("Method and limits")
+    st.write(
+        "One 2005 cohort of existing cardholders. Separate groups were used for fitting, sigmoid calibration, selection and testing. No later cohort is available."
+    )
+    st.write(
+        "Scores may reflect proxies for sensitive attributes. Explanations show associations. Any real use would require current validation, subgroup testing, legal review and human oversight."
+    )
     st.subheader("Baseline calibration gap · predicted minus observed")
     st.dataframe(table("monitoring_summary"), hide_index=True)
     st.info(

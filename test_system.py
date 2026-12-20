@@ -239,3 +239,75 @@ def test_release():
         ),
         abs=0.005,
     )
+
+
+def test_public_outcomes():
+    bins = pd.read_csv("tableau/exports/calibration_data.csv")
+    result = runtime.outcomes(bins, 20, 50, 1000, 10000, 0.45)
+    assert result["false_approvals"] == 450
+    assert result["approval_rate"] == pytest.approx(3877 / 6024)
+    assert result["observed"] == pytest.approx(450 / 3877)
+    assert result["mean_pd"] == pytest.approx(452.94956031442 / 3877)
+    assert (result["false_rejections_min"], result["false_rejections_max"]) == (
+        403,
+        555,
+    )
+    for cap, expected in [(0, 1202), (6024, 222)]:
+        r = runtime.outcomes(bins, 20, 50, cap, 20000, 0.45)
+        assert r["false_rejections_min"] == r["false_rejections_max"] == expected
+        assert r["ecl"] == pytest.approx(2 * result["ecl"])
+    for col, value in [
+        ("lower_pd", 0.01),
+        ("defaults", 2000),
+        ("pd_sum", float("nan")),
+        ("pd_sum", 180),
+        ("applicants", 0),
+    ]:
+        bad = bins.copy()
+        bad.loc[0, col] = value
+        with pytest.raises(ValueError):
+            runtime.validate_bins(bad)
+    for slots, ead in [(1.2, 1), (1, float("inf"))]:
+        with pytest.raises(ValueError):
+            runtime.policy(bins, 20, 50, slots, ead, 0.45)
+
+
+def test_replay_bounds(test_data):
+    bins = pd.read_csv("tableau/exports/calibration_data.csv")
+    for a in (10, 20, 30, 40):
+        for d in range(a + 10, 51, 10):
+            for cap in (0, 1, 791, 1000, 6024):
+                stats = runtime.outcomes(bins, a, d, cap, 10000, 0.45)
+                _, labels = simulate(test_data.Boosting, a / 100, d / 100, cap)
+                rejected = ((labels == "Decline") & test_data.outcome.eq(0)).sum()
+                assert (
+                    stats["false_rejections_min"]
+                    <= rejected
+                    <= stats["false_rejections_max"]
+                )
+                assert (
+                    stats["false_approvals"]
+                    == test_data.outcome[labels == "Approve"].sum()
+                )
+
+
+def test_single_late_month():
+    client = TestClient(app)
+    assert (
+        client.post("/predict", json=EXAMPLE | dict(status=1, worst=2)).status_code
+        == 422
+    )
+    assert (
+        client.post("/predict", json=EXAMPLE | dict(status=2, worst=2)).status_code
+        == 200
+    )
+
+
+def test_fixed_feature_thresholds():
+    from risk import points_inputs
+
+    values = [[100000, 1, 1, 1, 0.3, 0.3, 0.01, 2]]
+    np.testing.assert_array_equal(points_inputs(values), [[1.0, 0.0] * 8])
+    np.testing.assert_array_equal(
+        points_inputs(np.nextafter(values, 0)), np.zeros((1, 16))
+    )

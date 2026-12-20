@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import io
 import sqlite3
@@ -98,7 +99,7 @@ def load():
 
 def reconcile(f):
     results = {}
-    with sqlite3.connect("data/credit.sqlite") as db:
+    with closing(sqlite3.connect("data/credit.sqlite")) as db, db:
         f.to_sql("clients", db, index=False, if_exists="replace")
         for query in Path("analysis.sql").read_text().strip().split(";"):
             if not query.strip():

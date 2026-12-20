@@ -21,6 +21,7 @@ class Profile(BaseModel):
         if (
             self.status > self.worst
             or (self.worst > 0) != (self.late_months > 0)
+            or (self.late_months == 1 and 0 < self.status < self.worst)
             or (self.late_months == 6 and self.status <= 0)
             or (self.active_payments > 0) != (self.payment_ratio > 0)
         ):
