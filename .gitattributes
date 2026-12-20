@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.ipynb text eol=lf
+tableau/exports/*.csv -text -eol whitespace=cr-at-eol
+scorer.json -text -eol
+*.png binary
+*.twbx binary
+*.hyper binary
+*.joblib binary
+*.pkl binary
+*.zip binary

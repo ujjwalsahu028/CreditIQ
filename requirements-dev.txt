@@ -1,0 +1,14 @@
+-r requirements.txt
+xlrd==2.0.2
+scikit-learn==1.7.2
+httpx==0.28.1
+pytest==9.0.2
+coverage==7.13.1
+ruff==0.14.10
+nbclient==0.10.4
+ipykernel==7.1.0
+shap==0.49.1
+tableauhyperapi==0.0.27579
+joblib==1.6.0
+scipy==1.18.1
+nbformat==5.11.1

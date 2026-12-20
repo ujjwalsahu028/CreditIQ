@@ -1,0 +1,9 @@
+model,feature,mean_abs_shap
+Boosting,limit_bal,0.231827796419474
+Boosting,status,0.351593315494719
+Boosting,late_months,0.273407556526487
+Boosting,worst,0.148909582152247
+Boosting,utilization,0.124728324023706
+Boosting,mean_utilization_6m,0.0969429931491464
+Boosting,payment_ratio,0.0718109818706108
+Boosting,active_payments,0.10784591019448
