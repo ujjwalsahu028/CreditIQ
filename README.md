@@ -1,5 +1,9 @@
 # CreditIQ | Credit risk scoring and explainable lending decisions
 
+**[Open the live CreditIQ dashboard](https://creditiq-eutkrayuazimzbsbdrwuam.streamlit.app/)**
+
+Start with **Portfolio** for the test cohort, try the synthetic example in **Profile lab**, then explore review capacity in **Policy simulator**. On a phone, close the sidebar after selecting a section.
+
 How many existing cardholders would fall into manual review under a proposed risk policy? CreditIQ estimates next-month default probability (PD), compares five models and measures how limited review capacity affects hypothetical decisions.
 
 **Scope** ? One Taiwan credit card cohort from 2005. This historical study cannot establish current performance, fair treatment, causal effects or suitability for underwriting. Use synthetic examples only.
@@ -22,7 +26,11 @@ HistGradientBoosting won on validation Brier loss. At 50% PD its test precision 
 
 Approve below 20% PD. Route 20% to below 50% to review, lowest risk first. Decline at 50% or above. With 1,000 slots the result is **3,877 approvals, 1,000 reviews and 1,147 declines**. Declines include 717 direct and 430 overflow cases. At NT$10,000 assumed exposure per approval and 45% loss given default, exposure totals NT$38,770,000. Summed approved PD ? exposure per account ? loss fraction gives **NT$2,038,273.02** expected loss. No realized savings or review benefit is claimed.
 
-## Run the frozen demo
+## Streamlit Community Cloud
+
+The public demo runs [app.py](app.py) from `main`. To reproduce the deployment, select Python 3.12 in Advanced settings and use the root [requirements.txt](requirements.txt). Keep [scorer.json](scorer.json) and the [aggregate exports](tableau/exports) in their current locations. No secrets, private evaluation files or separate API server are required.
+
+## Run the frozen demo locally
 
 Use Python 3.12 from the repository root. On Windows create the environment with `py -3.12 -m venv .venv` and activate with `.venv/Scripts/Activate.ps1`. On Linux use `python3.12 -m venv .venv` then `source .venv/bin/activate`.
 
@@ -31,7 +39,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-In a second activated terminal use `python -m uvicorn api:app --host 127.0.0.1 --port 8000`. Streamlit calls the same validated predictor directly. Both read the checksum-verified numeric [scorer](scorer.json). The dashboard also reads aggregate CSVs. Community Cloud settings are app.py, Python 3.12 and root requirements.txt. No secrets or private data mounts are required. The public simulator uses exact ten-point PD boundaries through 50%. It omits intervention estimates because partial review queues cannot be priced from grouped data.
+To run the optional API in a second activated terminal, use `python -m uvicorn api:app --host 127.0.0.1 --port 8000`. Streamlit calls the same validated predictor directly. Both read the checksum-verified numeric scorer. The public simulator uses exact ten-point PD boundaries through 50%. It omits intervention estimates because partial review queues cannot be priced from grouped data.
 
 ## Verification and architecture
 
